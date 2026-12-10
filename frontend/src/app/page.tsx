@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight, CircleDot, Code2, Search, ShieldCheck, Sparkles, Trophy, Users, Zap } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight, CircleDot, Search, ShieldCheck, Sparkles, Trophy, Users, Zap } from "lucide-react";
 
 const sports = [
   { emoji: "⚽", name: "Football", meta: "Explore match selections" },

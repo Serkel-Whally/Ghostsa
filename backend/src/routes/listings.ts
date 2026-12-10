@@ -1,3 +1,4 @@
+import { encryptPrivateCode } from "../utils/secureCode.js";
 import { Router } from "express";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
@@ -51,7 +52,7 @@ router.post("/", requireAuth, allowRoles("provider", "admin"), async (req, res) 
   const data = parsed.data;
   const slug = `${data.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70)}-${randomUUID().slice(0, 8)}`;
   const listing = await Listing.create({
-    ...data, slug, providerId: req.auth!.id,
+    ...data, privateCode: encryptPrivateCode(data.privateCode), slug, providerId: req.auth!.id,
     eventAt: data.eventAt ? new Date(data.eventAt) : undefined,
     expiresAt: data.expiresAt ? new Date(data.expiresAt) : undefined,
     status: "draft", currency: data.currency.toUpperCase()

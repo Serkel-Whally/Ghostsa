@@ -1,0 +1,18 @@
+"use client";
+import { useState } from "react";
+import { Ghost, LockKeyhole, Mail } from "lucide-react";
+
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+export default function LoginPage(){
+ const [mode,setMode]=useState<"login"|"register">("login");
+ const [name,setName]=useState(""); const [email,setEmail]=useState(""); const [password,setPassword]=useState("");
+ const [message,setMessage]=useState(""); const [busy,setBusy]=useState(false);
+ async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage("");try{
+  const response=await fetch(`${API}/api/auth/${mode}`,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify(mode==="register"?{name,email,password}:{email,password})});
+  const data=await response.json(); if(!response.ok)throw new Error(data.error??"Unable to continue");
+  window.location.href=data.user.role==="provider"||data.user.role==="admin"?"/provider-dashboard":"/";
+ }catch(error){setMessage(error instanceof Error?error.message:"Something went wrong");}finally{setBusy(false);}}
+ return <main className="flex min-h-screen items-center justify-center bg-[#09090d] px-5 py-12 text-[#eae5f2]"><div className="w-full max-w-md"><a href="/" className="mb-10 flex items-center justify-center gap-3 text-lg font-semibold"><span className="rounded-xl bg-[#b80025] p-2"><Ghost/></span>GhostMarketplace</a><div className="rounded-3xl border border-white/10 bg-[#15131b] p-8 shadow-2xl"><p className="text-xs uppercase tracking-[.2em] text-[#c9a8f3]">Provider workspace</p><h1 className="mt-3 text-2xl font-semibold">{mode==="login"?"Welcome back":"Create your account"}</h1><p className="mt-2 text-sm text-white/45">Create an account to start your provider journey. Verification is required before trusted provider status.</p>
+ <form onSubmit={submit} className="mt-8 space-y-4">{mode==="register"&&<input required minLength={2} maxLength={80} value={name} onChange={e=>setName(e.target.value)} placeholder="Full name" className="w-full rounded-xl border border-white/10 bg-white/[.04] px-4 py-3 outline-none focus:border-[#6426a8]"/>}<label className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.04] px-4"><Mail size={17} className="text-white/40"/><input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address" className="w-full bg-transparent py-3 outline-none"/></label><label className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.04] px-4"><LockKeyhole size={17} className="text-white/40"/><input required minLength={mode==="register"?12:1} maxLength={128} type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" className="w-full bg-transparent py-3 outline-none"/></label>{message&&<p role="alert" className="text-sm text-red-300">{message}</p>}<button disabled={busy} className="w-full rounded-xl bg-[#b80025] py-3.5 font-medium transition hover:bg-[#d0002c] disabled:opacity-50">{busy?"Please wait…":mode==="login"?"Sign in":"Create account"}</button></form>
+ <p className="mt-6 text-center text-sm text-white/45">{mode==="login"?"New to GhostMarketplace?":"Already have an account?"} <button onClick={()=>{setMode(mode==="login"?"register":"login");setMessage("");}} className="text-[#d2b4f4] hover:text-white">{mode==="login"?"Create account":"Sign in"}</button></p></div><p className="mt-6 text-center text-xs leading-5 text-white/30">Adults only where legally permitted. Listings are provider-submitted and do not guarantee outcomes.</p></div></main>;
+}

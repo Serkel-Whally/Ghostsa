@@ -2,6 +2,7 @@
 import { useEffect,useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2,Clock3,Ghost,ShieldAlert } from "lucide-react";
+export const dynamic = "force-dynamic";
 const API=process.env.NEXT_PUBLIC_API_URL??"http://localhost:4000";
 type Order={reference:string;listingTitle:string;amountMinor:number;currency:string;status:string;createdAt:string};
 export default function OrderReturnPage(){const search=useSearchParams();const reference=search.get("reference");const [order,setOrder]=useState<Order|null>(null);const [error,setError]=useState("");const [loading,setLoading]=useState(true);

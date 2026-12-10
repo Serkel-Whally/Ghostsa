@@ -1,0 +1,20 @@
+{
+  "name": "ghostmarketplace",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["frontend", "admin", "backend"],
+  "scripts": {
+    "dev": "concurrently \"npm run dev --workspace @ghostmarketplace/frontend\" \"npm run dev --workspace @ghostmarketplace/backend\"",
+    "dev:frontend": "npm run dev --workspace @ghostmarketplace/frontend",
+    "dev:admin": "npm run dev --workspace @ghostmarketplace/admin",
+    "dev:backend": "npm run dev --workspace @ghostmarketplace/backend",
+    "build": "npm run build --workspace @ghostmarketplace/frontend && npm run build --workspace @ghostmarketplace/admin && npm run build --workspace @ghostmarketplace/backend",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": { "node": ">=20.11.0" }
+}

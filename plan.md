@@ -621,3 +621,17 @@ Commerce foundation added, with live payments intentionally disabled:
 - [x] Unit tests for payment reconciliation rules.
 
 Still required before real transactions: select a gateway and obtain written approval for this exact marketplace business model and Ghana launch, implement and test that gateway's official checkout/signature verification adapter, configure secure webhook delivery, implement transactional email/outbox delivery of the private order token, add refund/reversal and settlement reconciliation flows, payout controls, age/identity/jurisdiction checks, fraud controls, and production security review. MongoDB transactions require a replica set or compatible managed cluster. Do not enable commerce until these gates are complete.
+
+
+## Phase 2 continuation (December 2026)
+
+Post-payment delivery and operations visibility have been added:
+
+- [x] Encrypted transactional outbox record created inside the verified payment transaction.
+- [x] Separate Resend-based worker sends delivery links and retries transient failures with exponential backoff.
+- [x] Delivery token is never returned by the payment webhook response; it is stored encrypted in the outbox and hashed in the delivery-grant collection.
+- [x] Buyer delivery page fetches private content only from the protected API endpoint.
+- [x] Admin-only read endpoints for orders, payment events, and email queue status.
+- [x] Admin commerce page shows order and email delivery operations; no manual paid/refund/payout action is exposed.
+
+Remaining before launch: configure and monitor the email worker in production; select and obtain written approval for a payment provider; implement its official adapter and signature verification; add refund/reversal and reconciliation operations; add payout controls; complete legal, identity/age, fraud and security reviews. Live commerce remains disabled by default.

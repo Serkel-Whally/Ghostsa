@@ -9,7 +9,8 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "tsx --test src/**/*.test.ts",
-    "admin:promote": "tsx src/scripts/promoteAdmin.ts"
+    "admin:promote": "tsx src/scripts/promoteAdmin.ts",
+    "worker:outbox": "tsx src/workers/sendOutbox.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

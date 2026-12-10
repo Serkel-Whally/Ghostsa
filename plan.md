@@ -586,3 +586,20 @@ Do not use unverified win-rate claims as a primary success metric.
 Build GhostMarketplace as a **trust-centered, multi-provider marketplace for free and paid betting-code content**. Launch with discovery, provider storefronts, moderation, guest checkout, verified payment, and secure delivery. Add subscriptions and advanced signature features only after the legal, payment, and operational foundations are proven.
 
 **Guiding rule:** Never trade buyer safety, provider fairness, or legal compliance for faster marketplace growth.
+
+
+## Implementation progress (December 2026)
+
+The initial repository foundation and first Phase 1 workflows have been scaffolded:
+
+- [x] Separate frontend, admin, and backend workspaces.
+- [x] Public marketplace explore and listing detail screens.
+- [x] Buyer registration/login using HttpOnly session cookies.
+- [x] Provider opt-in and listing draft/submission workflow.
+- [x] Public listing APIs that exclude private code fields.
+- [x] AES-256-GCM encryption for private listing payloads at rest.
+- [x] Protected admin overview and listing moderation endpoints.
+- [x] Audit records for listing moderation decisions.
+- [x] Initial workspace CI workflow for typecheck, tests, and builds.
+
+Still not implemented or verified: production provider identity/age verification, admin MFA and full audit coverage, payment gateway approval/integration, verified webhooks, order state machine, secure delivery grants, ledger, refunds, payouts, subscription billing, complete policy pages, and production deployment. The UI intentionally keeps checkout disabled until the commerce controls are complete.

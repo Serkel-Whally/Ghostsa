@@ -34,6 +34,11 @@ router.get("/", async (req, res) => {
   return res.json({ items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
 });
 
+router.get("/provider/mine", requireAuth, allowRoles("provider", "admin"), async (req, res) => {
+  const listings = await Listing.find({ providerId: req.auth!.id }).select("-privateCode").sort({ createdAt: -1 }).lean();
+  return res.json({ items: listings });
+});
+
 router.get("/:slug", async (req, res) => {
   const item = await Listing.findOne({ slug: req.params.slug, status: "approved" }).select("-privateCode -moderationNote").populate("providerId", "name").lean();
   if (!item) return res.status(404).json({ error: "Listing not found" });
@@ -52,11 +57,6 @@ router.post("/", requireAuth, allowRoles("provider", "admin"), async (req, res) 
     status: "draft", currency: data.currency.toUpperCase()
   });
   return res.status(201).json({ listing: { id: listing.id, slug: listing.slug, title: listing.title, type: listing.type, status: listing.status }, message: "Draft saved. Submit it for moderation before it appears publicly." });
-});
-
-router.get("/provider/mine", requireAuth, allowRoles("provider", "admin"), async (req, res) => {
-  const listings = await Listing.find({ providerId: req.auth!.id }).select("-privateCode").sort({ createdAt: -1 }).lean();
-  return res.json({ items: listings });
 });
 
 router.post("/:id/submit", requireAuth, allowRoles("provider", "admin"), async (req, res) => {

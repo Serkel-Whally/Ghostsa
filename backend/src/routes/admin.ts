@@ -34,6 +34,13 @@ router.patch("/listings/:id/moderation", async (req, res) => {
   return res.json({ listing: { id: listing.id, status: listing.status, moderationNote: listing.moderationNote } });
 });
 
+router.get("/audit-logs", async (req, res) => {
+  const page = Math.max(1, Math.min(100, Number(req.query.page) || 1));
+  const items = await AuditLog.find().populate("actorId", "name email").sort({ createdAt: -1 }).skip((page - 1) * 50).limit(50).lean();
+  const total = await AuditLog.countDocuments();
+  return res.json({ items, pagination: { page, limit: 50, total } });
+});
+
 router.get("/users", async (_req, res) => {
   const users = await User.find().select("name email role status providerVerification createdAt").sort({ createdAt: -1 }).limit(100).lean();
   return res.json({ items: users });

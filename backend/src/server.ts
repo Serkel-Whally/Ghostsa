@@ -20,6 +20,8 @@ app.use(cors({ origin: (origin, callback) => {
 app.use(express.json({ limit: "32kb" }));
 app.use(cookieParser());
 app.use("/api", rateLimit({ windowMs: 60_000, limit: 100, standardHeaders: "draft-7", legacyHeaders: false }));
+app.use("/api/auth/login", rateLimit({ windowMs: 15 * 60_000, limit: 10, standardHeaders: "draft-7", legacyHeaders: false }));
+app.use("/api/auth/register", rateLimit({ windowMs: 60 * 60_000, limit: 5, standardHeaders: "draft-7", legacyHeaders: false }));
 
 app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "ghostmarketplace-api", database: mongoose.connection.readyState === 1 ? "connected" : "disconnected" }));
 app.use("/api/auth", authRoutes);

@@ -11,6 +11,7 @@ import listingRoutes from "./routes/listings.js";
 import adminRoutes from "./routes/admin.js";
 import checkoutRoutes from "./routes/checkout.js";
 import paymentRoutes from "./routes/payments.js";
+import providerCommerceRoutes from "./routes/providerCommerce.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -31,6 +32,7 @@ app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "ghostma
 app.use("/api/auth", authRoutes);
 app.use("/api/listings", listingRoutes);
 app.use("/api/checkout", checkoutRoutes);
+app.use("/api/provider-commerce", providerCommerceRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/admin", adminRoutes);
 

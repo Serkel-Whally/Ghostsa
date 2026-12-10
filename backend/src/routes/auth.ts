@@ -27,7 +27,8 @@ router.post("/register", async (req, res) => {
     if (await User.exists({ email })) return res.status(409).json({ error: "An account with this email already exists" });
     const passwordHash = await bcrypt.hash(parsed.data.password, 12);
     const user = await User.create({ name: parsed.data.name, email, passwordHash, role: "buyer" });
-    return res.status(201).json({ user: { id: user.id, name: user.name, email: user.email, role: user.role }, token: issueToken(user) });
+    res.cookie("ghost_session", issueToken(user), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 2 * 60 * 60 * 1000, path: "/" });
+    return res.status(201).json({ user: { id: user.id, name: user.name, email: user.email, role: user.role } });
   } catch (error) {
     if (error instanceof Error && error.message.includes("JWT_SECRET")) return res.status(503).json({ error: "Authentication is not configured" });
     return res.status(500).json({ error: "Unable to create account" });
@@ -40,9 +41,12 @@ router.post("/login", async (req, res) => {
   const user = await User.findOne({ email: parsed.data.email.toLowerCase() }).select("+passwordHash");
   if (!user || user.status !== "active" || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) return res.status(401).json({ error: "Email or password is incorrect" });
   try {
-    return res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role }, token: issueToken(user) });
+    res.cookie("ghost_session", issueToken(user), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 2 * 60 * 60 * 1000, path: "/" });
+    return res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role } });
   } catch { return res.status(503).json({ error: "Authentication is not configured" }); }
 });
+
+router.post("/logout", (_req, res) => { res.clearCookie("ghost_session", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/" }); return res.json({ success: true }); });
 
 router.get("/me", requireAuth, async (req, res) => {
   const user = await User.findById(req.auth!.id).select("name email role status providerVerification createdAt");

@@ -13,7 +13,7 @@ GhostMarketplace is a multi-provider marketplace for eligible betting-code conte
 - Next.js 15, React 19 and TypeScript
 - Tailwind CSS 4, Framer Motion and Lucide React
 - Express 4, MongoDB/Mongoose 8 and Zod
-- HttpOnly session cookies, bcrypt password hashing, JWT validation
+- HttpOnly session cookies, bcrypt password hashing, JWT validation, AES-256-GCM encryption for private listing payloads
 - Helmet, strict CORS allowlist and endpoint rate limits
 - npm workspaces
 
@@ -48,7 +48,7 @@ Set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` and `admin/.env.local` if the
 - Private admin promotion command (registered account required):
 
 ```bash
-npm run admin:promote -- admin@example.com --workspace @ghostmarketplace/backend
+npm run admin:promote --workspace @ghostmarketplace/backend -- admin@example.com
 ```
 
 Run the promotion command only from a trusted environment with database access. Never create an admin through public registration. Enable MFA and restrict the admin deployment before production.

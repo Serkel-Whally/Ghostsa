@@ -1,14 +1,14 @@
-# GhostMarketplace — Product & Technical Plan
+# Kilcode — Product & Technical Plan
 
-> **Tagline:** Enter the Unknown. Discover More.  
+> **Tagline:** Your next code. One place.  
 > **Business model:** Free listings + individual paid codes + optional provider subscriptions.  
 > **Status:** Product specification / pre-development plan.
 
 ## 1. Executive summary
 
-GhostMarketplace is a multi-provider marketplace where independent providers publish free betting-code listings, sell individual premium codes, and optionally offer subscription access to eligible content. Buyers can browse without an account and complete eligible purchases through guest checkout.
+Kilcode is a multi-provider marketplace where independent providers publish free betting-code listings, sell individual premium codes, and optionally offer subscription access to eligible content. Buyers can browse without an account and complete eligible purchases through guest checkout.
 
-GhostMarketplace is a marketplace, not a bookmaker. It does not accept wagers, set odds, operate betting accounts, or guarantee outcomes. It provides discovery, listings, checkout, payment verification, secure delivery, provider tools, moderation, and customer support. This positioning does not remove the need to assess gambling-related laws and payment-provider restrictions in every market.
+Kilcode is a marketplace, not a bookmaker. It does not accept wagers, set odds, operate betting accounts, or guarantee outcomes. It provides discovery, listings, checkout, payment verification, secure delivery, provider tools, moderation, and customer support. This positioning does not remove the need to assess gambling-related laws and payment-provider restrictions in every market.
 
 ### Product principles
 
@@ -32,14 +32,14 @@ GhostMarketplace is a marketplace, not a bookmaker. It does not accept wagers, s
 
 ### Brand direction
 
-- Name: GhostMarketplace
-- Tagline: Enter the Unknown. Discover More.
+- Name: Kilcode
+- Tagline: Your next code. One place.
 - Supporting phrase: Discover. Share. Trade.
-- Shadow Black: #09090D
-- Blood Red: #B80025
-- Phantom Purple: #6426A8
-- Ghost White: #EAE5F2
-- Personality: mysterious, confident, premium, modern, readable, and trustworthy.
+- Midnight: #080D12
+- Kilcode Green: #20BD7A
+- Mint: #8AF0C2
+- Cloud: #F4F7F8
+- Personality: sport-forward, confident, premium, modern, readable, and trustworthy.
 - UX rule: gothic styling is an accent; navigation, prices, checkout, risk notices, and account controls must remain clear and accessible.
 
 ## 3. Business model
@@ -583,7 +583,7 @@ Do not use unverified win-rate claims as a primary success metric.
 
 ## Product direction
 
-Build GhostMarketplace as a **trust-centered, multi-provider marketplace for free and paid betting-code content**. Launch with discovery, provider storefronts, moderation, guest checkout, verified payment, and secure delivery. Add subscriptions and advanced signature features only after the legal, payment, and operational foundations are proven.
+Build Kilcode as a **trust-centered, multi-provider marketplace for free and paid betting-code content**. Launch with discovery, provider storefronts, moderation, guest checkout, verified payment, and secure delivery. Add subscriptions and advanced signature features only after the legal, payment, and operational foundations are proven.
 
 **Guiding rule:** Never trade buyer safety, provider fairness, or legal compliance for faster marketplace growth.
 

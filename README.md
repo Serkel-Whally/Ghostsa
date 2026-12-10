@@ -1,38 +1,80 @@
 # GhostMarketplace
 
-GhostMarketplace is a multi-provider marketplace for eligible betting-code content. It is not a sportsbook and does not accept wagers or guarantee outcomes.
+GhostMarketplace is a multi-provider marketplace for eligible betting-code content. It is not a sportsbook, does not accept wagers, and does not guarantee outcomes.
 
 ## Workspace structure
 
-- `frontend/` — public customer marketplace (Next.js, React, TypeScript, Tailwind CSS).
-- `admin/` — isolated operations console (Next.js, React, TypeScript).
-- `backend/` — API (Express, TypeScript, MongoDB/Mongoose).
+- `frontend/` — public marketplace and provider workspace (Next.js, React, TypeScript).
+- `admin/` — separate operations console (Next.js, React, TypeScript).
+- `backend/` — API, MongoDB models, authentication, listings and moderation (Express, TypeScript).
 
-## Stack
+## Technology
 
-The structure follows the proven separation used in the CelluLite Data / Hkup repository, with a consistent TypeScript foundation and modernized frontend tooling:
+- Next.js 15, React 19 and TypeScript
+- Tailwind CSS 4, Framer Motion and Lucide React
+- Express 4, MongoDB/Mongoose 8 and Zod
+- HttpOnly session cookies, bcrypt password hashing, JWT validation
+- Helmet, strict CORS allowlist and endpoint rate limits
+- npm workspaces
 
-- Next.js 15 + React 19 + TypeScript
-- Tailwind CSS 4
-- Framer Motion for purposeful interface animation
-- Lucide React for consistent icons
-- Express 4 + MongoDB/Mongoose 8
-- Zod for request validation; Helmet, CORS and rate limiting for API hardening
-- npm workspaces for the three independently deployable apps
+## Local development
 
-## Development
-
-Requires Node.js 20.11+.
+Requires Node.js 20.11+ and MongoDB.
 
 ```bash
 npm install
+cp backend/.env.example backend/.env
+# Set MONGODB_URI and a random JWT_SECRET (32+ characters).
 npm run dev
 ```
 
-The public frontend runs on port 3000 and the API on port 4000. Run the admin separately with `npm run dev:admin` on port 3001.
+The frontend runs on port 3000 and API on port 4000. Start the admin separately:
 
-## Important status
+```bash
+npm run dev:admin
+```
 
-This commit creates the three application workspaces and initial UI/API foundations. It is not a complete marketplace yet. Authentication, database models, listings, provider onboarding, payment integration, secure code delivery, admin authorization, audit logs, tests and deployment configuration remain to be implemented. Do not use real payments or publish the admin app until those controls are implemented and verified.
+Set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` and `admin/.env.local` if the API is not at `http://localhost:4000`. Set `FRONTEND_URL` on the backend to a comma-separated allowlist, for example `http://localhost:3000,http://localhost:3001`.
 
-See [plan.md](./plan.md) for product requirements and launch safeguards.
+## Initial implemented workflows
+
+- Customer registration and sign-in with a two-hour HttpOnly session cookie.
+- Explicit provider onboarding.
+- Provider listing drafts and moderation submission.
+- Public listing discovery, search, type filter and listing details.
+- Public listing responses exclude private code content.
+- Protected admin/moderator overview, listing queue and approve/reject actions.
+- Admin moderation decisions write audit-log records.
+- Private admin promotion command (registered account required):
+
+```bash
+npm run admin:promote -- admin@example.com --workspace @ghostmarketplace/backend
+```
+
+Run the promotion command only from a trusted environment with database access. Never create an admin through public registration. Enable MFA and restrict the admin deployment before production.
+
+## API overview
+
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `POST /api/auth/logout`
+- `GET /api/auth/me`
+- `POST /api/auth/become-provider`
+- `GET /api/listings`
+- `GET /api/listings/:slug`
+- `POST /api/listings` (provider)
+- `GET /api/listings/provider/mine` (provider)
+- `POST /api/listings/:id/submit` (provider)
+- `GET /api/admin/overview` (admin/moderator)
+- `GET /api/admin/listings` (admin/moderator)
+- `PATCH /api/admin/listings/:id/moderation` (admin/moderator)
+
+## Security and launch status
+
+This is an active foundation, not a production-ready marketplace. Payment checkout, verified webhooks, orders, secure delivery grants, ledger, refunds, payouts, identity/age verification, MFA, full audit coverage, privacy controls, and provider verification workflows remain unfinished.
+
+Paid checkout and code delivery are intentionally disabled in the UI. Do not accept real payments or expose paid private content until the payment provider approves this exact marketplace model and server-side verification, idempotency, secure delivery, ledger and dispute workflows are implemented and tested.
+
+For a Ghana-first launch, obtain Ghana-qualified legal advice and confirm current gaming, advertising, age, privacy and payment/payout requirements. Payment gateway technical availability is not regulatory approval.
+
+See [plan.md](./plan.md) for the full product, security and phased delivery requirements.

@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
+import { useParams } from "next/navigation";
 import { ArrowLeft,LockKeyhole,ShieldCheck } from "lucide-react";
 const API=process.env.NEXT_PUBLIC_API_URL??"http://localhost:4000";
-export default function CheckoutPage({params}:{params:Promise<{listingId:string}>}){
- const [listingId,setListingId]=useState("");
+export default function CheckoutPage(){
+ const params=useParams<{listingId:string}>();
+ const listingId=params.listingId;
  const [email,setEmail]=useState("");const [name,setName]=useState("");const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);
  params.then(value=>setListingId(value.listingId)).catch(()=>setMessage("Invalid listing reference."));
  async function submit(e:React.FormEvent){e.preventDefault();if(!listingId)return;setBusy(true);setMessage("");try{const r=await fetch(`${API}/api/checkout`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({listingId,buyerEmail:email,buyerName:name||undefined,returnUrl:`${window.location.origin}/order/return`})});const d=await r.json();if(!r.ok)throw new Error(d.error??"Checkout could not be started");window.location.assign(d.checkoutUrl);}catch(e){setMessage(e instanceof Error?e.message:"Checkout is unavailable");}finally{setBusy(false);}}

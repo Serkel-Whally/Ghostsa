@@ -4,7 +4,6 @@ import { z } from "zod";
 import { Listing } from "../models/Listing.js";
 import { Order } from "../models/Order.js";
 import { getPaymentProvider } from "../commerce/paymentProvider.js";
-import { requireAuth } from "../middleware/auth.js";
 
 const router = Router();
 const checkoutSchema = z.object({
@@ -21,7 +20,7 @@ router.post("/", async (req, res) => {
   }
   const parsed = checkoutSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid checkout details", details: parsed.error.flatten().fieldErrors });
-  const listing = await Listing.findOne({ _id: parsed.data.listingId, status: "approved", type: "paid", expiresAt: { $gt: new Date() } }).select("+privateCode");
+  const listing = await Listing.findOne({ _id: parsed.data.listingId, status: "approved", type: "paid", $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }] });
   if (!listing) return res.status(404).json({ error: "This paid listing is unavailable" });
   const reference = `GHOST-${randomUUID().replace(/-/g, "").toUpperCase()}`;
   const order = await Order.create({

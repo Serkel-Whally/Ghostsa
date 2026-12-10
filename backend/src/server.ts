@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
 import authRoutes from "./routes/auth.js";
 import listingRoutes from "./routes/listings.js";
@@ -11,12 +12,13 @@ import adminRoutes from "./routes/admin.js";
 const app = express();
 app.disable("x-powered-by");
 app.use(helmet());
-const allowedOrigins = (process.env.FRONTEND_URL ?? "http://localhost:3000").split(",").map(value => value.trim());
+const allowedOrigins = (process.env.FRONTEND_URL ?? "http://localhost:3000,http://localhost:3001").split(",").map(value => value.trim());
 app.use(cors({ origin: (origin, callback) => {
   if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
   return callback(new Error("Origin not allowed by CORS"));
 }, credentials: true }));
 app.use(express.json({ limit: "32kb" }));
+app.use(cookieParser());
 app.use("/api", rateLimit({ windowMs: 60_000, limit: 100, standardHeaders: "draft-7", legacyHeaders: false }));
 
 app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "ghostmarketplace-api", database: mongoose.connection.readyState === 1 ? "connected" : "disconnected" }));

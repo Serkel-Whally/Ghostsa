@@ -1,4 +1,4 @@
 import type { Metadata } from "next";
 import "./globals.css";
-export const metadata: Metadata = { title: "Kilcode Admin", description: "Restricted Kilcode operations console." };
+export const metadata: Metadata = { title: "Simple Admin", description: "Restricted Simple operations console." };
 export default function RootLayout({children}:{children:React.ReactNode}) { return <html lang="en"><body>{children}</body></html>; }

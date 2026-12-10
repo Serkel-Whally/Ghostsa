@@ -34,6 +34,14 @@ The frontend runs on port 3000 and API on port 4000. Start the admin separately:
 npm run dev:admin
 ```
 
+Validate all workspaces:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
 Set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` and `admin/.env.local` if the API is not at `http://localhost:4000`. Set `FRONTEND_URL` on the backend to a comma-separated allowlist, for example `http://localhost:3000,http://localhost:3001`.
 
 ## Initial implemented workflows

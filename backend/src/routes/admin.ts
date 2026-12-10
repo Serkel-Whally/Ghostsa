@@ -3,6 +3,9 @@ import { z } from "zod";
 import { Listing } from "../models/Listing.js";
 import { User } from "../models/User.js";
 import { AuditLog } from "../models/AuditLog.js";
+import { Order } from "../models/Order.js";
+import { PaymentEvent } from "../models/PaymentEvent.js";
+import { OutboxMessage } from "../models/OutboxMessage.js";
 import { requireAuth, allowRoles } from "../middleware/auth.js";
 
 const router = Router();
@@ -39,6 +42,36 @@ router.get("/audit-logs", async (req, res) => {
   const items = await AuditLog.find().populate("actorId", "name email").sort({ createdAt: -1 }).skip((page - 1) * 50).limit(50).lean();
   const total = await AuditLog.countDocuments();
   return res.json({ items, pagination: { page, limit: 50, total } });
+});
+
+
+router.get("/commerce/orders", allowRoles("admin"), async (req, res) => {
+  const page = Math.max(1, Math.min(1000, Number(req.query.page) || 1));
+  const limit = Math.max(1, Math.min(100, Number(req.query.limit) || 25));
+  const status = typeof req.query.status === "string" ? req.query.status : undefined;
+  const filter = status ? { status } : {};
+  const [items, total] = await Promise.all([
+    Order.find(filter).select("reference listingTitle buyerEmail amountMinor currency status paymentProvider paymentReference paidAt createdAt").populate("providerId", "name email").sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+    Order.countDocuments(filter)
+  ]);
+  return res.json({ items, pagination: { page, limit, total } });
+});
+
+router.get("/commerce/events", allowRoles("admin"), async (req, res) => {
+  const page = Math.max(1, Math.min(1000, Number(req.query.page) || 1));
+  const items = await PaymentEvent.find().select("-_id provider eventId orderReference providerReference amountMinor currency outcome processedAt").sort({ createdAt: -1 }).skip((page - 1) * 50).limit(50).lean();
+  return res.json({ items, page });
+});
+
+router.get("/commerce/email-queue", allowRoles("admin"), async (_req, res) => {
+  const [pending, processing, sent, failed, recent] = await Promise.all([
+    OutboxMessage.countDocuments({ status: "pending" }),
+    OutboxMessage.countDocuments({ status: "processing" }),
+    OutboxMessage.countDocuments({ status: "sent" }),
+    OutboxMessage.countDocuments({ status: "failed" }),
+    OutboxMessage.find().select("kind recipient status attempts nextAttemptAt sentAt lastError createdAt").sort({ createdAt: -1 }).limit(30).lean()
+  ]);
+  return res.json({ counts: { pending, processing, sent, failed }, items: recent });
 });
 
 router.get("/users", async (_req, res) => {

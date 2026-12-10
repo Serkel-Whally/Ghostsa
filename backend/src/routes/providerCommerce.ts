@@ -19,7 +19,11 @@ router.get("/orders", async (req, res) => {
 router.get("/earnings", async (req, res) => {
   const entries = await LedgerEntry.find({ providerId: req.auth!.id }).sort({ createdAt: -1 }).limit(200).lean();
   const totals = new Map<string, number>();
-  for (const entry of entries) totals.set(entry.currency, (totals.get(entry.currency) ?? 0) + entry.amountMinor);
+  for (const entry of entries) {
+    if (entry.type === "provider_net" || entry.type === "refund" || entry.type === "reversal") {
+      totals.set(entry.currency, (totals.get(entry.currency) ?? 0) + entry.amountMinor);
+    }
+  }
   return res.json({ entries, totals: Array.from(totals, ([currency, amountMinor]) => ({ currency, amountMinor })), note: "Ledger totals are accounting records, not withdrawable balances. Payouts are not enabled." });
 });
 

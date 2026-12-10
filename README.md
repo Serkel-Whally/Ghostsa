@@ -55,6 +55,10 @@ Set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` and `admin/.env.local` if the
 - Order, payment-event, delivery-grant and append-only ledger data models.
 - Provider-scoped sales and ledger history endpoints.
 - Payment-provider adapter contract and strict amount/currency/reference reconciliation.
+- Encrypted transactional email outbox created atomically with payment settlement.
+- Separate Resend email worker with retry/backoff and stale-job recovery.
+- Private delivery page for paid orders.
+- Restricted admin commerce console for orders and email queue health.
 - Guest checkout and webhook endpoints are wired but fail closed until an approved provider adapter is registered and commerce is explicitly enabled.
 - Admin moderation decisions write audit-log records.
 - Private admin promotion command (registered account required):
@@ -86,13 +90,27 @@ Run the promotion command only from a trusted environment with database access. 
 - `GET /api/payments/delivery/:token` (requires high-entropy delivery token)
 - `GET /api/provider-commerce/orders` (provider)
 - `GET /api/provider-commerce/earnings` (provider)
+- `GET /api/admin/commerce/orders` (admin only)
+- `GET /api/admin/commerce/events` (admin only)
+- `GET /api/admin/commerce/email-queue` (admin only)
 
 ## Security and launch status
 
-This is an active foundation, not a production-ready marketplace. Provider-specific payment gateway integration and approval, automated delivery email, refunds, payouts, identity/age verification, MFA, full audit coverage, privacy controls, and provider verification workflows remain unfinished. Commerce endpoints are deliberately disabled by default.
+This is an active foundation, not a production-ready marketplace. Provider-specific payment gateway integration and approval, actual email delivery configuration/monitoring, refunds, payouts, identity/age verification, MFA, full audit coverage, privacy controls, and provider verification workflows remain unfinished. Commerce endpoints are deliberately disabled by default.
 
 Paid checkout and code delivery are intentionally disabled in the UI. Do not accept real payments or expose paid private content until the payment provider approves this exact marketplace model and server-side verification, idempotency, secure delivery, ledger and dispute workflows are implemented and tested.
 
 For a Ghana-first launch, obtain Ghana-qualified legal advice and confirm current gaming, advertising, age, privacy and payment/payout requirements. Payment gateway technical availability is not regulatory approval.
 
 See [plan.md](./plan.md) for the full product, security and phased delivery requirements.
+
+
+### Transactional email worker
+
+The backend queues delivery email in an encrypted MongoDB outbox during the same transaction that settles a verified payment. Run the worker as a separate Render background worker or scheduled process:
+
+```bash
+npm run worker:outbox --workspace @ghostmarketplace/backend
+```
+
+Configure `MONGODB_URI`, `CODE_ENCRYPTION_KEY`, `RESEND_API_KEY`, and `EMAIL_FROM`. The worker processes one due message per invocation, retries with exponential backoff, and marks messages failed after eight attempts. Schedule it to run frequently or deploy it as a continuously supervised worker. Never commit provider credentials.

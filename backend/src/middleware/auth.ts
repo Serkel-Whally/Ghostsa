@@ -8,10 +8,11 @@ declare global { namespace Express { interface Request { auth?: AuthUser } } }
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   try {
     const header = req.header("authorization");
-    if (!header?.startsWith("Bearer ")) return res.status(401).json({ error: "Authentication required" });
+    const token = header?.startsWith("Bearer ") ? header.slice(7) : req.cookies?.ghost_session;
+    if (!token) return res.status(401).json({ error: "Authentication required" });
     const secret = process.env.JWT_SECRET;
     if (!secret || secret.length < 32) return res.status(503).json({ error: "Authentication is not configured" });
-    const payload = jwt.verify(header.slice(7), secret) as jwt.JwtPayload;
+    const payload = jwt.verify(token, secret, { issuer: "ghostmarketplace-api", audience: "ghostmarketplace" }) as jwt.JwtPayload;
     if (typeof payload.sub !== "string") return res.status(401).json({ error: "Invalid session" });
     const user = await User.findById(payload.sub).select("_id role status");
     if (!user || user.status !== "active") return res.status(401).json({ error: "Account unavailable" });

@@ -603,3 +603,21 @@ The initial repository foundation and first Phase 1 workflows have been scaffold
 - [x] Initial workspace CI workflow for typecheck, tests, and builds.
 
 Still not implemented or verified: production provider identity/age verification, admin MFA and full audit coverage, payment gateway approval/integration, verified webhooks, order state machine, secure delivery grants, ledger, refunds, payouts, subscription billing, complete policy pages, and production deployment. The UI intentionally keeps checkout disabled until the commerce controls are complete.
+
+
+## Phase 2 progress (December 2026)
+
+Commerce foundation added, with live payments intentionally disabled:
+
+- [x] Immutable order price snapshots and order state model.
+- [x] Payment event records with provider/event idempotency index.
+- [x] Explicit payment-provider adapter contract (no provider is selected or registered yet).
+- [x] Strict reconciliation of order reference, amount, currency, event identifiers, and expected order state.
+- [x] Transactional settlement service that writes payment event, order state, ledger entries, and a hashed expiring delivery grant together.
+- [x] Append-only gross/commission/provider-net ledger entries; provider proceeds are not withdrawable.
+- [x] Hashed delivery token lookup and private-code decryption endpoint with no-store response headers.
+- [x] Guest checkout route, signed-webhook adapter hook, provider order and earnings endpoints.
+- [x] Commerce remains fail-closed unless a reviewed provider adapter is registered and `MARKETPLACE_COMMERCE_ENABLED=true` is explicitly configured.
+- [x] Unit tests for payment reconciliation rules.
+
+Still required before real transactions: select a gateway and obtain written approval for this exact marketplace business model and Ghana launch, implement and test that gateway's official checkout/signature verification adapter, configure secure webhook delivery, implement transactional email/outbox delivery of the private order token, add refund/reversal and settlement reconciliation flows, payout controls, age/identity/jurisdiction checks, fraud controls, and production security review. MongoDB transactions require a replica set or compatible managed cluster. Do not enable commerce until these gates are complete.

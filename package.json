@@ -1,14 +1,14 @@
 {
-  "name": "kilcode",
+  "name": "simple",
   "version": "1.0.0",
   "private": true,
   "workspaces": ["frontend", "admin", "backend"],
   "scripts": {
-    "dev": "concurrently \"npm run dev --workspace @kilcode/frontend\" \"npm run dev --workspace @kilcode/backend\"",
-    "dev:frontend": "npm run dev --workspace @kilcode/frontend",
-    "dev:admin": "npm run dev --workspace @kilcode/admin",
-    "dev:backend": "npm run dev --workspace @kilcode/backend",
-    "build": "npm run build --workspace @kilcode/frontend && npm run build --workspace @kilcode/admin && npm run build --workspace @kilcode/backend",
+    "dev": "concurrently \"npm run dev --workspace @simple/frontend\" \"npm run dev --workspace @simple/backend\"",
+    "dev:frontend": "npm run dev --workspace @simple/frontend",
+    "dev:admin": "npm run dev --workspace @simple/admin",
+    "dev:backend": "npm run dev --workspace @simple/backend",
+    "build": "npm run build --workspace @simple/frontend && npm run build --workspace @simple/admin && npm run build --workspace @simple/backend",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"
   },

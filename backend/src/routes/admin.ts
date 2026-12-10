@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { Listing } from "../models/Listing.js";
 import { User } from "../models/User.js";
+import { AuditLog } from "../models/AuditLog.js";
 import { requireAuth, allowRoles } from "../middleware/auth.js";
 
 const router = Router();
@@ -29,6 +30,7 @@ router.patch("/listings/:id/moderation", async (req, res) => {
   const status = { approve: "approved", reject: "rejected", suspend: "suspended" }[parsed.data.decision];
   const listing = await Listing.findByIdAndUpdate(req.params.id, { status, moderationNote: parsed.data.note }, { new: true }).select("-privateCode");
   if (!listing) return res.status(404).json({ error: "Listing not found" });
+  await AuditLog.create({ actorId: req.auth!.id, action: `listing.${parsed.data.decision}`, targetType: "listing", targetId: listing.id, metadata: { note: parsed.data.note ?? null }, ipAddress: req.ip });
   return res.json({ listing: { id: listing.id, status: listing.status, moderationNote: listing.moderationNote } });
 });
 

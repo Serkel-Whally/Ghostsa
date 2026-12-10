@@ -34,7 +34,9 @@ router.post("/", async (req, res) => {
     amountMinor: listing.priceMinor, currency: listing.currency, status: "pending_payment"
   });
   try {
-    const session = await provider.createCheckout({ orderReference: reference, amountMinor: order.amountMinor, currency: order.currency, buyerEmail: order.buyerEmail, returnUrl: parsed.data.returnUrl });
+    const returnUrl = new URL(parsed.data.returnUrl);
+    returnUrl.searchParams.set("reference", reference);
+    const session = await provider.createCheckout({ orderReference: reference, amountMinor: order.amountMinor, currency: order.currency, buyerEmail: order.buyerEmail, returnUrl: returnUrl.toString() });
     order.paymentProvider = provider.name;
     order.paymentReference = session.providerReference;
     order.status = "payment_processing";

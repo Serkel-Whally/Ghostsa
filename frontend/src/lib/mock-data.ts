@@ -82,6 +82,12 @@ export function getMockProviderListings(): MockListing[] {
 
 export function saveMockProviderListing(item: MockListing): void {
   if (typeof window === "undefined") return;
-  const current = getMockProviderListings();
+  let current: MockListing[] = [];
+  try {
+    const saved = window.localStorage.getItem(MOCK_LISTINGS_STORAGE_KEY);
+    current = saved ? (JSON.parse(saved) as MockListing[]) : [];
+  } catch {
+    current = [];
+  }
   window.localStorage.setItem(MOCK_LISTINGS_STORAGE_KEY, JSON.stringify([item, ...current]));
 }
